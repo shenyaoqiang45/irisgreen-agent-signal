@@ -18,24 +18,35 @@ MCP client but a **simulated projector**.
 
 ## Connect a real agent (preview only by default)
 
-Register the reporter with Cursor, Codex and VS Code Copilot, then start **one
-receiver** shared by all agents:
+Register the reporter with Cursor, Codex, VS Code Copilot and DeepSeek Harness,
+then start **one receiver** shared by all agents:
 
 ```powershell
 .\.venv\Scripts\python.exe -m agent_status.setup
 .\.venv\Scripts\python.exe -m agent_status.http --preview irisgreen_data\status.png
 ```
 
-`setup` gives each client its own identity (`cursor`, `codex`, `copilot`) and
-token, kept in `~/.irisgreen/credentials.json` (`IGASP_HOME` moves it). It adds
-a stdio server named `irisgreen-status` to the client's user-level file, so the
-client can report from any workspace:
+`setup` gives each client its own identity (`cursor`, `codex`, `copilot`, `dsh`)
+and token, kept in `~/.irisgreen/credentials.json` (`IGASP_HOME` moves it). It
+adds a stdio server named `irisgreen-status` to the client's user-level file, so
+the client can report from any workspace:
 
 | Client | File | Entry |
 |---|---|---|
 | Cursor | `~/.cursor/mcp.json` | `mcpServers` |
 | Codex (CLI, IDE extension, desktop app) | `~/.codex/config.toml` | `[mcp_servers.irisgreen-status]` |
 | VS Code Copilot, Copilot CLI | `~/.copilot/mcp-config.json` | `mcpServers` |
+| DeepSeek Harness (DSH) | `~/.irisgreen/dsh/dsh-irisgreen-status` | generated bundle, installed once |
+
+DSH has no user-level MCP file: it reaches external tools through a bundle.
+`setup dsh` writes one whose patch inserts `@deepseek-ai/dsh-mcp-client`, starts
+this repository's launcher as identity `dsh`, and leaves the server's tools
+under the `mcp__irisgreen-status__` namespace. Install the directory once — DSH
+sidebar **Plugins** > **Add plugin**, or ask its agent to install that directory
+as a bundle — and start a new session; the tools are `report_expression`,
+`report_status`, `report_task` and the rest. Rerun `setup dsh` after moving the
+checkout or changing interpreters: it rewrites the command paths and keeps the
+existing token. `IGASP_DSH_BUNDLE` moves the generated bundle.
 
 Each entry runs `mcp/irisgreen-agent-status/launch.py --agent <identity>` with
 the interpreter that ran `setup`. No token is written to a client file; the
@@ -43,7 +54,8 @@ reporter reads its own from the store on each call. The rest of the file is
 preserved, and an entry that already carries `IGASP_TOKEN` is kept and its
 token recorded. Name clients to limit the run (`agent_status.setup codex`).
 Running it again changes nothing. `setup` ends by asking the running receiver
-whether it knows each identity. Reload a client afterwards.
+whether it knows each identity. Reload a client afterwards — or, in DSH, start
+a new session.
 
 The receiver reads the same store and rereads it when the file changes, so a
 later `setup` needs no restart. `IGASP_CREDENTIALS`, a JSON object of identity
@@ -244,3 +256,16 @@ session loaded the tool and its `report_expression` was accepted; the card the
 receiver rendered for the projector named `copilot` and carried the message.
 Not yet done: the same call from inside Cursor and Codex, and confirmation by
 eye that the wall showed these cards.
+
+**2026-12-02 verification:** `python -m agent_status.setup dsh` wrote the DSH
+bundle to `~/.irisgreen/dsh/dsh-irisgreen-status`, and the running receiver
+accepted the new `dsh` identity. `@irisgreen/dsh-irisgreen-status` 1.0.0 was
+installed into the DSH `web` profile with the plugin manager (a `link:`
+dependency on that directory, row `irisgreen-status-mcp`; activation `applied`,
+no warnings), and the running DSH session received the namespaced tools
+`mcp__irisgreen-status__*`. A `report_expression` from that session was accepted
+under `dsh` (`41fe20a998e1469a9d552c899c52739a`); the card the receiver rendered
+was inspected as a PNG (header `dsh / dsh-igasp-bri…`, then the title and
+message the tool sent), and the on-site user reported seeing the projection on
+the wall. Not verified: a restart of DSH keeping the tools, and how the
+bundle's title, description and icon render in the DSH Plugins page.

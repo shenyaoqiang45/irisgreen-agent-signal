@@ -9,14 +9,16 @@ token and routine tool call. One summary per turn is enough. Write every
 projected summary in English, including the title and body.
 
 Prefer the configured `irisgreen-status` MCP `report_expression` tool with one
-stable session ID for the conversation. Omit `duration_ms` and `ttl_ms` so the
-message remains until the next expression replaces it in receiver state. The
-device clears and disconnects after five minutes without a successful
-projection; a new message reconnects it. An acknowledgment is not authorization.
+stable session ID for the conversation. In DeepSeek Harness the same tool is
+namespaced as `mcp__irisgreen-status__report_expression`. Omit `duration_ms` and
+`ttl_ms` so the message remains until the next expression replaces it in
+receiver state. The device clears and disconnects after five minutes without a
+successful projection; a new message reconnects it. An acknowledgment is not
+authorization.
 
 If that tool is not available in your session, send the same summary from a
 shell with the repository's interpreter, under your own identity (`cursor`,
-`codex` or `copilot`):
+`codex`, `copilot` or `dsh`):
 
 ```text
 .venv/Scripts/python.exe -m agent_status.report --agent <identity> --session <id> "<title>" "<body>"

@@ -34,14 +34,14 @@ python examples/image-projection/main.py --simulate
 
 这个示例验证的是**设备输出**；它不会连接真实 Agent，也不会出光。要接入设备 MCP，请看[客户端配置与真机操作](mcp/irisgreen-mcp-server/README.md)。要了解从 BLE 到投影的验证边界，请看[硬件验收记录](docs/hardware-verification.md)。
 
-**接入你的 Agent：** 一条命令把上报服务注册到 Cursor、Codex 和 VS Code Copilot，每个客户端各用自己的身份，令牌只存在本机用户目录里：
+**接入你的 Agent：** 一条命令把上报服务注册到 Cursor、Codex、VS Code Copilot 和 DeepSeek Harness，每个客户端各用自己的身份，令牌只存在本机用户目录里：
 
 ```shell
 python -m agent_status.setup
 python -m agent_status.http --preview irisgreen_data/status.png
 ```
 
-第二条命令启动接收器，默认只生成预览图、不出光。重新加载客户端后，Agent 就能用 `report_expression` 上报；细节见 [IGASP 说明](docs/igasp.md)。
+第二条命令启动接收器，默认只生成预览图、不出光。重新加载客户端后（DeepSeek Harness 需要新开一个会话），Agent 就能用 `report_expression` 上报；细节见 [IGASP 说明](docs/igasp.md)。DeepSeek Harness 没有用户级 MCP 配置文件，`setup` 会在 `~/.irisgreen/dsh` 生成一个小包，在它的 Plugins 页面安装一次即可。
 
 ## 一条明确的边界
 

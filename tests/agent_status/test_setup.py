@@ -23,7 +23,7 @@ def home(tmp_path, monkeypatch):
     for name in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path))
     for name in ("IGASP_HOME", "IGASP_AGENT", "IGASP_TOKEN", "IGASP_PORT", "IGASP_SESSION",
-                 "CODEX_HOME", "COPILOT_HOME"):
+                 "IGASP_DSH_BUNDLE", "CODEX_HOME", "COPILOT_HOME"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 
@@ -73,9 +73,9 @@ def test_setup_gives_each_client_an_identity_and_leaves_its_configuration_alone(
     assert agents["cursor"] == inline and cursor.read_bytes() == untouched
     assert len({agents[name] for name in ("cursor", "codex", "copilot")}) == 3
     # Issued while the receiver was already running: it accepts them without a restart.
-    assert "accepts codex, copilot, cursor" in out
+    assert "accepts codex, copilot, cursor, dsh" in out
     assert "Codex also starts the projector service" in out
-
+    assert "DeepSeek Harness" in out and "dsh-irisgreen-status" in out
     written = codex.read_bytes()
     assert written.startswith(original) and b"\n" not in written.replace(b"\r\n", b"")
     entry = tomllib.loads(written.decode())["mcp_servers"]["irisgreen-status"]
@@ -87,6 +87,39 @@ def test_setup_gives_each_client_an_identity_and_leaves_its_configuration_alone(
     files = [path.read_bytes() for path in (cursor, codex, copilot)]
     assert setup.main([]) == 0
     assert files == [path.read_bytes() for path in (cursor, codex, copilot)] and load()["agents"] == agents
+
+
+def test_setup_writes_the_deepseek_harness_bundle(home, receiver, capsys):
+    assert setup.main(["dsh"]) == 0
+    out = capsys.readouterr().out
+    directory = home / ".irisgreen" / "dsh" / "dsh-irisgreen-status"
+    agents = load()["agents"]
+    assert "dsh" in agents and "accepts dsh" in out
+
+    bundle = json.loads((directory / "package.json").read_text(encoding="utf-8"))
+    assert bundle["name"] == "@irisgreen/dsh-irisgreen-status"
+    assert bundle["dsh"] == {"bundle": {"patch": "./cordis.patch.yml"}}
+    assert bundle["exports"] == {"./locale/*.json": "./locale/*.json", "./icon": "./icon.svg"}
+    assert {"cordis.patch.yml", "locale/*.json", "docs", "icon.svg"} <= set(bundle["files"])
+    for locale in ("en", "zh"):
+        meta = json.loads((directory / "locale" / f"{locale}.json").read_text(encoding="utf-8"))["meta"]
+        assert meta["title"] and meta["description"] and meta["detail"] == "docs/DETAIL.md"
+    assert (directory / "docs" / "DETAIL.md").is_file() and (directory / "icon.svg").read_text().startswith("<svg")
+
+    # The patch has to name this interpreter and this checkout, which is why the
+    # bundle is generated instead of committed.
+    patch = (directory / "cordis.patch.yml").read_text(encoding="utf-8")
+    assert "serverName: irisgreen-status" in patch and "transport: stdio" in patch
+    assert f"command: {json.dumps(sys.executable)}" in patch
+    assert json.dumps(str(ROOT / "mcp" / "irisgreen-agent-status" / "launch.py")) in patch
+    assert json.dumps("--agent") in patch and json.dumps("dsh") in patch
+    assert "failOnStartupError: false" in patch
+
+    written = {path.name: path.read_bytes() for path in sorted(directory.rglob("*")) if path.is_file()}
+    assert setup.main(["dsh"]) == 0
+    capsys.readouterr()
+    assert {path.name: path.read_bytes() for path in sorted(directory.rglob("*")) if path.is_file()} == written
+    assert load()["agents"] == agents
 
 
 def test_shell_and_mcp_reports_use_the_stored_identity(home, receiver, capsys):

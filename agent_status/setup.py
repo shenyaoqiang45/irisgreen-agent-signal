@@ -1,10 +1,12 @@
-"""Register the IrisGreen reporter with Cursor, Codex and VS Code Copilot.
+"""Register the IrisGreen reporter with Cursor, Codex, VS Code Copilot and DeepSeek Harness.
 
-python -m agent_status.setup            # all three
+python -m agent_status.setup            # every client
 python -m agent_status.setup codex      # only the named clients
 
 Each client launches mcp/irisgreen-agent-status/launch.py under its own identity.
 Tokens stay in the credential store; no client configuration receives one.
+DeepSeek Harness has no user-level MCP file, so it gets a generated bundle to
+install once (see docs/igasp.md).
 """
 
 import argparse
@@ -18,6 +20,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+from . import dsh
 from .credentials import load, save, store_path
 
 NAME = "irisgreen-status"
@@ -35,6 +38,8 @@ CLIENTS = {
     "copilot": ("VS Code Copilot", lambda: _home("COPILOT_HOME", ".copilot") / "mcp-config.json",
                 {"type": "stdio", "tools": ["*"]}),
 }
+# Written as a bundle instead of a configuration file; see agent_status/dsh.py.
+BUNDLED = {dsh.AGENT: "DeepSeek Harness"}
 
 
 def plan(client, agents):
@@ -105,29 +110,42 @@ def _receiver(token, port):
         connection.close()
 
 
+def _bundle(agents):
+    """Give the bundled client its identity and refresh its bundle; (status, path)."""
+    agents.setdefault(dsh.AGENT, secrets.token_urlsafe(32))
+    directory, changed = dsh.write(dsh.path(), sys.executable, LAUNCH)
+    return ("written" if changed else "unchanged"), directory
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("clients", nargs="*", metavar="CLIENT", help=f"default: {' '.join(CLIENTS)}")
+    parser.add_argument("clients", nargs="*", metavar="CLIENT",
+                        help=f"default: {' '.join([*CLIENTS, *BUNDLED])}")
     parser.add_argument("--port", type=int, help="receiver port to record (default: keep; 8171 at first)")
     args = parser.parse_args(argv)
-    if set(args.clients) - set(CLIENTS):
-        parser.error(f"choose from: {' '.join(CLIENTS)}")
+    if set(args.clients) - set(CLIENTS) - set(BUNDLED):
+        parser.error(f"choose from: {' '.join([*CLIENTS, *BUNDLED])}")
     store = load()
     before = json.dumps(store, sort_keys=True)
     store["port"] = args.port or store["port"]
     plans, failed = {}, False
-    for client in args.clients or CLIENTS:
+    for client in args.clients or [*CLIENTS, *BUNDLED]:
         try:
-            plans[client] = plan(client, store["agents"])
+            if client in BUNDLED:
+                status, directory = _bundle(store["agents"])
+                plans[client] = (status, client, directory, None, False)
+            else:
+                plans[client] = plan(client, store["agents"])
         except (OSError, ValueError) as exc:
-            plans[client] = ("failed", client, CLIENTS[client][1](), None, False)
+            plans[client] = ("failed", client, dsh.path() if client in BUNDLED else CLIENTS[client][1](),
+                             None, False)
             failed = True
-            print(f"{CLIENTS[client][0]}: {exc}", file=sys.stderr)
+            print(f"{BUNDLED.get(client) or CLIENTS[client][0]}: {exc}", file=sys.stderr)
     if json.dumps(store, sort_keys=True) != before:
         save(store)
     notes, answers = [], {}
     for client, (status, identity, path, new, device) in plans.items():
-        label = CLIENTS[client][0]
+        label = BUNDLED.get(client) or CLIENTS[client][0]
         if status == "differs":
             notes.append(f"{label}: {path} already has an {NAME} server with another command. "
                          f"Replace that table with:\n{new}")
@@ -137,12 +155,16 @@ def main(argv=None):
             except OSError as exc:
                 status, failed = "failed", True
                 notes.append(f"{label}: {exc}")
+        if client in BUNDLED:
+            notes.append(f"{label}: install the bundle once, then start a new session so it loads the "
+                         f"server. In DSH use Plugins > Add plugin with {path} (or ask its agent to install "
+                         f"that directory as a bundle).")
         if device:
             notes.append(f"{label} also starts the projector service (irisgreen-mcp-server). Only the "
                          f"receiver may hold Bluetooth; remove that server from {path}.")
         if status not in ("failed", "differs"):
             answers[identity] = _receiver(store["agents"][identity], store["port"])
-        print(f"{label:<16}{status:<11}{path}")
+        print(f"{label:<18}{status:<11}{path}")
     print(f"{'Credentials':<27}{store_path()}")
     for note in notes:
         print(f"! {note}")
