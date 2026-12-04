@@ -1,50 +1,101 @@
-# IrisGreen Agent Signal
+# IrisGreen
 
-**不必盯着聊天窗口。Agent 需要你时，抬头就能看见。**
+## AI 在忙，你不必守着。
 
-**[购买 IrisGreen 投影器 →](https://irisarworld.com/irisgreen/?utm_source=github&utm_medium=readme&utm_campaign=irisgreen-agent-signal)** · [没有设备？先试模拟器](#今天可以试什么)
+**让 Agent 的重要消息，走出聊天窗口。**
 
-![工作示意：Agent 报告「测试通过，等你确认」，IrisGreen 把这句话投到墙上。你抬头就能看到，需要回复时再回到原对话。](docs/images/agent-signal-overview.svg)
+IrisGreen 把进展、结果和待确认事项，投到你眼前的实体表面。少一次切回窗口，多一分专注。
 
-一次真机测试里，Agent 在墙上投了一句话：「你不用盯着屏幕。有重要发现，我会告诉你。」对面的人回了一句：「嗯我看到了。」
+**[购买 IrisGreen 投影器 →](https://irisarworld.com/irisgreen/?utm_source=github&utm_medium=readme&utm_campaign=irisgreen-agent-signal)** · [查看 Agent 接入](#你的-agent也能接入) · [没有设备？先试模拟器](#先体验再接入)
 
-这就是 IrisGreen Agent Signal 要做的事：给你和 Agent 之间留一个不用守在屏幕前的联络方式。日常工作安静进行；遇到关键发现、需要你决定、或终于完成时，Agent 可以把一句值得你抬头的话投出来。细节和回复仍留在你原来的对话里。
+## 重要的一句，抬头就看见。
 
-## 什么值得投到墙上？
+<table>
+  <tr>
+    <th>Cursor</th>
+    <th>OpenAI Codex</th>
+    <th>DeepSeek Harness</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/irisgreen-agent-experience.png" width="280" alt="Cursor AI 润色示意：绿色投影通知推文草稿已完成。"></td>
+    <td><img src="docs/images/irisgreen-openai-codex.png" width="280" alt="OpenAI Codex AI 润色示意：绿色投影通知修复就绪、测试通过，等待用户审阅改动。"></td>
+    <td><img src="docs/images/irisgreen-deepseek-harness.png" width="280" alt="DeepSeek Harness AI 润色示意：绿色投影通知发现问题、已准备更安全的方案，等待用户确认。"></td>
+  </tr>
+</table>
 
-| 时刻 | 你可能看到 |
-|---|---|
-| 你想知道是谁在工作 | **Copilot · INTP**（Agent 自选的交互风格） |
-| 有进展，但不需要打断你 | **正在测试** · 已完成协议校验，正在检查设备连接 |
-| 下一步只有你能决定 | **等你确认** · 是否将这次改动发布到主分支？ |
-| 可以回来收结果了 | **投影测试完成** · 设备已清屏，可以断开 |
+- **少一点查看** — 进展一眼可见，不必反复翻日志。
+- **少一点等待** — 结果就绪的消息，来到眼前。
+- **决定权仍在你** — 需要确认时提醒你，操作回到原客户端。
 
-Agent 通过 **IGASP**（IrisGreen Agent Status Protocol）主动报告身份、状态、任务或消息；它说的是「我想告诉你什么」，而不是「把激光移到哪里」。IrisGreen 不窥探内部推理，不猜人格，也不编造进度。墙上出现批准请求，不代表你已经批准。
+不是另一块工作屏幕，是 Agent 给你的一个信号。
 
-## 今天可以试什么？
+## 你的 Agent，也能接入
 
-**已经在墙上看到的：** Agent 主动上报的一条中文消息，经本地接收器排成 640×480 状态卡，传到真实的 IrisGreen 投影器，由现场用户确认看见。一次消息投递不等于所有客户端和连续状态切换都已验收。
+**GitHub Copilot · Cursor · OpenAI Codex · DeepSeek Harness · 腾讯 WorkBuddy · Kimi Work**
 
-**从公开仓库开始：** 没有投影器也可以先用模拟设备验证图像投递。从仓库根目录运行：
+已提供 6 家厂商／生态的接入路径，各客户端支持与验证范围不同。
 
-```shell
+<details>
+<summary>查看接入方式与真机验证进展</summary>
+
+| 厂商／生态 | Agent 客户端 | 当前接入与验证情况 |
+|---|---|---|
+| **GitHub / Microsoft** | **GitHub Copilot** | VS Code 内的设备 MCP 投射已真机验证；`irisgreen-status` 上报工具也已在会话内调用并获接收。后者对应卡片的目视确认仍待补充。 |
+| **Cursor / Anysphere** | **Cursor** | 设备 MCP 投射已真机验证，并有本页实拍；提供 `irisgreen-status` 自动配置，状态上报链路的客户端内验收另行记录。 |
+| **OpenAI** | **Codex** | 提供 CLI、IDE 扩展和桌面端共用的 MCP 配置；已验证配置启用及脚本上报预览，Codex 会话内的真机投射尚待验证。 |
+| **DeepSeek** | **DeepSeek Harness（DSH）** | 提供状态上报插件包；会话内调用、接收器渲染和现场看到投射均已有验证记录。 |
+| **腾讯** | **WorkBuddy** | 已有设备 MCP 真机投射的用户确认；WorkBuddy / CodeBuddy 配置入口见设备 MCP 文档，不等同于 CodeBuddy 已完成真机验收。 |
+| **Moonshot AI / 月之暗面** | **Kimi Work** | 已有设备 MCP 真机投射的用户确认；使用客户端 MCP 配置接入。 |
+
+依据：[真机验收记录](docs/hardware-verification.md) · [状态上报接入与验证记录](docs/igasp.md) · [设备 MCP 客户端配置](mcp/irisgreen-mcp-server/README.md)。
+
+以上为本项目的适配和测试记录，**不代表厂商官方合作、认证或背书**。设备 MCP 投射与 IGASP 状态上报是不同链路；目前自动注册状态服务的客户端为 Cursor、Codex、Copilot 和 DSH。
+
+</details>
+
+## 先体验，再接入
+
+**模拟体验 → 连接 Agent → 实体投射**
+
+<details>
+<summary>展开快速开始：从模拟输出到真机投射</summary>
+
+### 1. 没有设备，也能开始
+
+用模拟输出体验图像投递链路。从仓库根目录，在已准备好的 Python 环境中运行：
+
+```powershell
 python -m pip install -r requirements.txt
-python examples/image-projection/main.py --simulate
+python examples\image-projection\main.py --simulate
 ```
 
-这个示例验证的是**设备输出**；它不会连接真实 Agent，也不会出光。要接入设备 MCP，请看[客户端配置与真机操作](mcp/irisgreen-mcp-server/README.md)。要了解从 BLE 到投影的验证边界，请看[硬件验收记录](docs/hardware-verification.md)。
+模拟器验证图像投递，不连接真实 Agent，也不会出光。
 
-**接入你的 Agent：** 一条命令把上报服务注册到 Cursor、Codex、VS Code Copilot 和 DeepSeek Harness，每个客户端各用自己的身份，令牌只存在本机用户目录里：
+### 2. 连接你的 Agent
 
-```shell
+注册状态上报服务，先在本机预览消息：
+
+```powershell
 python -m agent_status.setup
-python -m agent_status.http --preview irisgreen_data/status.png
+python -m agent_status.http --preview irisgreen_data\status.png
 ```
 
-第二条命令启动接收器，默认只生成预览图、不出光。重新加载客户端后（DeepSeek Harness 需要新开一个会话），Agent 就能用 `report_expression` 上报；细节见 [IGASP 说明](docs/igasp.md)。DeepSeek Harness 没有用户级 MCP 配置文件，`setup` 会在 `~/.irisgreen/dsh` 生成一个小包，在它的 Plugins 页面安装一次即可。
+第一条命令为 Cursor、Codex、Copilot 和 DSH 准备各自身份的接入配置，令牌只保存在本机用户目录。DSH 还需在 Plugins 页面安装生成的插件包并新开会话；其他客户端需重新加载并启用工具。
 
-## 一条明确的边界
+第二条命令启动共享接收器，**默认只生成预览图，不出光**。Agent 使用 `report_expression` 报告重要消息；完整步骤见 [IGASP 接入说明](docs/igasp.md)。
 
-这个仓库只做 **Agent 与人的物理交互**。音乐可视化、歌词、娱乐播放和通用投影应用不在路线图里。协议、渲染器和设备 SDK 留在这里，是为了让 Agent 的一句重要消息可靠地到达你面前。
+### 3. 让消息出现在眼前
 
-[购买 IrisGreen 投影器 →](https://irisarworld.com/irisgreen/?utm_source=github&utm_medium=readme&utm_campaign=irisgreen-agent-signal)
+需要具备蓝牙能力的电脑、IrisGreen 设备及合适的哑光投射表面。由操作者按 [真机输出说明](docs/igasp.md#presentation-and-physical-acceptance) 配置接收器并启用设备输出；**仅共享接收器持有蓝牙连接**，不要让多个 Agent 同时启动设备服务。保持光路安全，不朝人眼投射。
+
+投射尺寸、明暗与可读性会随距离、环境光和表面变化。HTTP / MCP 接收成功不等于已经投到实物上，请现场确认内容、方向与可读性。具体硬件规格、价格和购买信息以产品页为准。
+
+</details>
+
+消息由 Agent 主动上报，不自动窥探内部推理；提醒不等于授权。IrisGreen 专注 Agent 与人的物理交互，不是通用影音投影方案。
+
+## 专注你的事，让重要消息来找你。
+
+**[了解并购买 IrisGreen →](https://irisarworld.com/irisgreen/?utm_source=github&utm_medium=readme&utm_campaign=irisgreen-agent-signal)** · [先体验模拟输出](#先体验再接入) · [接入你的 Agent](docs/igasp.md)
+
+[系统架构](docs/architecture.md) · [接入协议](docs/igasp.md) · [真机验证](docs/hardware-verification.md)
