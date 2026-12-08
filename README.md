@@ -29,6 +29,18 @@ IrisGreen 把进展、结果和待确认事项，投到你眼前的实体表面�
 
 不是另一块工作屏幕，是 Agent 给你的一个信号。
 
+## 用 Edge 刷 X，划词翻译抬头就看。
+
+**英文留在屏幕上，中英对照投到眼前。**
+
+在 Microsoft Edge 浏览 X（Twitter）时，选中英文单词、短语或一句短句，IrisGreen 就能把原文与中文译文一起投射出来。不必切换翻译窗口，继续读你的时间线。
+
+<img src="docs/images/irisgreen-edge-x-translation.png" width="480" alt="AI 效果示意：Edge 浏览 X 时选中 Stay curious.，IrisGreen 在纸箱上投射英文原文与中文译文「保持好奇。」。">
+
+*AI 生成效果示意，非真机验收照片。*
+
+需加载 [Page Glance 浏览器扩展](extensions/page-glance)、配置接收器令牌并启用划词翻译，实体投射还需启用接收器的设备输出。当前支持短文本译成中文，不是整页翻译或中英双向互译；接入细节见 [IGASP 说明](docs/igasp.md)。
+
 ## 你的 Agent，也能接入
 
 **GitHub Copilot · Cursor · OpenAI Codex · DeepSeek Harness · 腾讯 WorkBuddy · Kimi Work**
