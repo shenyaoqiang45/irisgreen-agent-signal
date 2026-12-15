@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 *.pyc
 irisgreen_data/
+examples/airr/node_modules/
 
 # Flutter / Dart
 .dart_tool/
